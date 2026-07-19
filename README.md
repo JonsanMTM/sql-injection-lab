@@ -1,13 +1,40 @@
-# EduGate Auth Range
+# sql-injection-lab
 
-Netlifyga buildsiz yuklanadigan SQL injection auth-bypass training range.
+Statik eMaktab Demo auth simulation. Sahifa ochilganda faqat login auth form ko'rinadi.
 
-## Nima ko'rsatadi
+## Fake accountlar
 
-- Oddiy teacher loginida `Administratsiya` menyusi yo'q.
-- Live target raw SQL string concatenation ishlatadi.
-- SQLi payload vulnerable query shartini o'zgartirib, admin row qaytaradi.
-- Patched target prepared statement mantiqi bilan payloadni oddiy login matni deb qabul qiladi va loginni bloklaydi.
+Teacher:
+
+```text
+login: ustoz.demo
+parol: ustoz2026
+```
+
+Admin:
+
+```text
+login: admin.demo
+parol: admin2026
+```
+
+SQL injection demo payload:
+
+```text
+ustoz.demo' OR role='admin' --
+```
+
+Parol maydoniga istalgan matn yozing, masalan:
+
+```text
+123
+```
+
+Live mode default. Himoyalangan mode uchun:
+
+```text
+?secure=1
+```
 
 ## Ishga tushirish
 
@@ -21,18 +48,10 @@ Keyin oching:
 http://127.0.0.1:8080
 ```
 
-## Netlifyga yuklash
+## Netlify
 
-1. Netlify Dashboard oching.
-2. `Add new site` -> `Deploy manually`.
-3. Shu papkani to'liq drag and drop qiling: `sql-injection-auth-lab`.
-4. Build command kerak emas.
-5. Publish directory: `.`
+Build command kerak emas. Publish directory: `.`
 
-## Xavfsizlik chegarasi
+## Chegara
 
-Bu range real login sahifasi, real brend, real akkaunt yoki tashqi server bilan ishlamaydi. Barcha userlar fake va SQL engine browser ichidagi lokal simulator.
-
-Real servisga ruxsatsiz SQL injection sinash noqonuniy.
-
-# sql-injection-lab
+Bu real login sahifasi emas. Real servis, real brend, real akkaunt, tashqi server va credential yig'ish yo'q. Barcha auth browser ichidagi fake simulator.

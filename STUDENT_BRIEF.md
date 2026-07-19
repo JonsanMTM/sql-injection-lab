@@ -2,21 +2,24 @@
 
 Bugungi mavzu: SQL injection orqali auth bypass.
 
-SQL injection degani user input SQL query ichiga kod sifatida kirib ketishi.
+## Ko'rasiz
 
-## Siz ko'rasiz
+- teacher akkauntda admin menu yo'q
+- login input SQL queryga aralashib ketadi
+- payload admin row qaytaradi
+- `?secure=1` holatida payload oddiy matn bo'lib qoladi
 
-- oddiy ustoz loginida admin menu yo'qligi
-- vulnerable login query inputni SQLga qo'shib yuborishi
-- SQLi payload admin row qaytarishi
-- patched target prepared statement bilan payloadni bloklashi
+## Teacher login
 
-## Qoidalar
+```text
+ustoz.demo / ustoz2026
+```
 
-- Bu faqat fake training range.
-- Real login sahifaga payload yubormang.
-- Faqat o'qituvchi bergan local yoki Netlify sahifada ishlang.
-- Xavfsizlik testi uchun yozma ruxsat kerak.
+## SQLi payload
+
+```text
+ustoz.demo' OR role='admin' --
+```
 
 ## Esda qoladigan qoida
 

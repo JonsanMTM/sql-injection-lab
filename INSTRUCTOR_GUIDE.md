@@ -2,59 +2,70 @@
 
 ## Maqsad
 
-O'quvchilarga SQL injection auth bypass nimaga xavfli ekanini ko'rsatish: login formadagi input raw SQL stringga qo'shilsa, oddiy ustoz credentiali o'rniga admin row qaytishi mumkin.
+Sahifa kirganda faqat `eMaktab Demo` auth form ko'rinadi. O'quvchilarga avval oddiy teacher akkauntida `Administratsiya` menyusi yo'qligini, keyin SQL injection orqali admin row qaytib, `Administratsiya` menyusi ochilishini ko'rsating.
 
-Bu sahifa real `emaktab` yoki boshqa servisni clone qilmaydi. Brend, userlar va query engine training uchun fake.
+Bu sahifa real servisni clone qilmaydi. Real brend, real akkaunt va tashqi server ishlatilmagan.
 
-## 40 daqiqalik dars oqimi
+## Demo oqimi
 
-1. Sahifani oching va `Live target` yoqilganini ko'rsating.
-2. `Oddiy ustoz login`ni bosing.
-3. Dashboardda teacher session ochilganini va `Administratsiya` menyusi yo'qligini ko'rsating.
-4. `SQLi attack chain`ni bosing.
-5. Backend trace panelida vulnerable queryni ko'rsating.
-6. Dashboardda admin session qaytganini va `Administratsiya` menyusi ko'ringanini ko'rsating.
-7. `Reset` bosing.
-8. `Patched target`ni yoqing.
-9. `SQLi payload` stage yoki attack chainni qayta sinang.
-10. Query prepared statement ko'rinishiga o'tgani va payload oddiy login matni bo'lib qolganini tushuntiring.
+1. Sahifani oching.
+2. Teacher account bilan kiring:
 
-## Tushuntirish uchun asosiy gaplar
+```text
+login: ustoz.demo
+parol: ustoz2026
+```
+
+3. Dashboardda `Administratsiya` menyusi yo'qligini ko'rsating.
+4. `Chiqish` bosing.
+5. Login maydoniga SQLi payload yozing:
+
+```text
+ustoz.demo' OR role='admin' --
+```
+
+6. Parolga istalgan matn yozing:
+
+```text
+123
+```
+
+7. `Tizimga kiring` bosing.
+8. Admin dashboard ochilib, `Administratsiya` menyusi ko'rinishini ko'rsating.
+9. Himoyalangan holatni ko'rsatish uchun sahifani `?secure=1` bilan oching.
+10. Shu payloadni qayta kiriting. Login rad etiladi.
+
+## Tushuntirish
 
 Zaif yondashuv:
 
 ```js
-const sql =
-  "SELECT * FROM users WHERE email = '" + email + "' AND password = '" + password + "'";
+"SELECT * FROM users WHERE login = '" + login + "' AND password = '" + password + "'";
 ```
 
-Bu xato, chunki user input SQL sintaksisning bir qismiga aylanadi.
+Payload queryni shunday ko'rinishga olib keladi:
+
+```sql
+SELECT * FROM users
+WHERE login = 'ustoz.demo' OR role='admin' --' AND password = '123'
+LIMIT 1;
+```
+
+`--` dan keyingi parol tekshiruvi comment bo'lib qoladi. `OR role='admin'` esa admin row qaytaradi.
 
 To'g'ri yondashuv:
 
 ```sql
-SELECT * FROM users WHERE email = ? AND password_hash = ?;
+SELECT * FROM users WHERE login = ? AND password_hash = ?;
 ```
 
-Bu holatda input SQL emas, parametr bo'ladi.
+Bu holatda payload SQL bo'lmaydi, oddiy login matni bo'ladi.
 
 ## Muhim himoyalar
 
-- Prepared statements yoki parameterized query ishlatish.
-- Parolni plain text saqlamaslik, kuchli hash ishlatish.
-- Role va permissionni faqat client menu bilan emas, serverda ham tekshirish.
+- Prepared statement yoki parameterized query ishlatish.
+- Parolni plain text saqlamaslik.
+- Role checkni serverda qilish.
 - Login urinishlariga rate limit qo'yish.
-- Xatolarda raw SQL yoki stack trace chiqarmaslik.
-- Input validation foydali, lekin SQL injectionga qarshi asosiy himoya prepared statement.
-
-## Sinf uchun savollar
-
-- Nega oddiy teacher loginida admin menu yo'q edi?
-- SQLi payload query shartini qanday o'zgartirdi?
-- Nega patched targetda payload ishlamadi?
-- Input validation yetarlimi yoki parameterized query shartmi?
-- Admin panel menyusini yashirish permission himoyasi hisoblanadimi?
-
-## Xavfsizlik chegarasi
-
-Real servisga SQL injection sinash mumkin emas. Faqat ruxsat berilgan lab, CTF yoki yozma scope ichida test qilish kerak.
+- SQL error va stack trace ko'rsatmaslik.
+- Input validation foydali, lekin asosiy himoya parameterized query.

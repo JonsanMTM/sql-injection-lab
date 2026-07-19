@@ -5,219 +5,161 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Safe SQL injection auth-bypass training range with fake users and a vulnerable/fixed mode."
+      content="eMaktab Demo auth simulation for teaching SQL injection with fake teacher and admin accounts."
     />
-    <title>EduGate Auth Range</title>
+    <title>Kirish eMaktab Demo</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body>
-    <a class="skip-link" href="#range">Rangega o'tish</a>
-
-    <header class="site-header">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">EG</span>
-        <div>
-          <strong>EduGate Auth Range</strong>
-          <span>SQL injection auth bypass</span>
-        </div>
+  <body class="page_adaptive">
+    <header class="header-anon" id="header-anon">
+      <div class="colored-line colored-line_uz">
+        <div class="colored-line__item colored-line__item_blue"></div>
+        <div class="colored-line__item colored-line__item_green"></div>
+        <div class="colored-line__item colored-line__item_yellow"></div>
+        <div class="colored-line__item colored-line__item_orange"></div>
+        <div class="colored-line__item colored-line__item_violet"></div>
       </div>
 
-      <nav class="top-nav" aria-label="Asosiy navigatsiya">
-        <a href="#scenario">Scenario</a>
-        <a href="#range">Range</a>
-        <a href="#debrief">Debrief</a>
-      </nav>
+      <div class="header-anon__content">
+        <div class="header-anon__logotype" id="logo">
+          <a class="demo-logotype" href="/" aria-label="eMaktab Demo">
+            <span class="demo-logotype__e">e</span><span>Maktab</span><em>Demo</em>
+          </a>
+        </div>
+
+        <div class="header-anon__menu-wrapper">
+          <nav class="menu" aria-label="Demo portal menyusi">
+            <ul class="menu__layout">
+              <li class="menu__layout_unit"><span class="menu__item menu__item_border menu__item_no-left-padding">Tashkilot</span></li>
+              <li class="menu__layout_unit"><span class="menu__item menu__item_border">Imkoniyatlar</span></li>
+              <li class="menu__layout_unit"><span class="menu__item menu__item_border">Hamkorlarga</span></li>
+              <li class="menu__layout_unit"><span class="menu__item menu__item_no-right-padding">Yordam</span></li>
+            </ul>
+          </nav>
+
+          <div class="header-anon__buttons" id="anon-buttons">
+            <div class="header-localization-select">
+              <div class="header-localization-select__info">
+                <div class="header-localization-select__info_row">O'zb</div>
+                <div class="header-localization-select__tumbler"></div>
+              </div>
+            </div>
+            <span class="button button_blue button_padding-20">Kirish</span>
+            <span class="button button_green button_padding-20 button_margin-left-20">Tashkilotni ulash</span>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <main>
-      <section id="scenario" class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Safe classroom range</p>
-          <h1 id="hero-title">Oddiy ustoz loginidan admin panel ochilib ketadi</h1>
-          <p>
-            Vulnerable auth query inputni SQL deb qo'shadi. Prepared statement esa
-            shu payloadni oddiy matn sifatida bloklaydi.
-          </p>
-          <div class="hero-actions">
-            <a class="button primary" href="#range">Range ochish</a>
-            <button id="heroRunAttack" class="button secondary" type="button">
-              Attackni ko'rsatish
-            </button>
-          </div>
+    <main id="app" class="main main_top-30">
+      <div class="container">
+        <div class="article-area">
+          <form class="login" method="POST" id="loginForm" autocomplete="off">
+            <input id="ReturnUrl" name="ReturnUrl" type="hidden" value="/" />
+            <input id="FingerprintId" name="FingerprintId" type="hidden" value="training-local-session" />
+
+            <div class="login__header login__header_uz">
+              <div class="row row_centered">
+                <div class="login__header-title col-md-12 col-xs-12">
+                  <div class="login__header__text">
+                    <h1 class="h1 h1_white">Kirish eMaktab Demo</h1>
+                  </div>
+                </div>
+                <div class="login__header-register-wrapper col-md-12 col-xs-12">
+                  <div class="login__header__register-link">
+                    <span class="link link_white">Tizimda ro'yxatdan o'tmaganmisiz?</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="login__body">
+              <div id="loginError" class="login__body__hint login__body__hint_error-message login__body__hint_hidden">
+                <div class="message">Login yoki parol noto'g'ri.</div>
+              </div>
+
+              <div class="login__content login__content_mixed">
+                <div class="row row_centered login__form_shown">
+                  <div class="login-body__field-wrapper col-md-12 col-xs-12">
+                    <label class="label label_input-label label_bold">
+                      <strong>Login</strong>
+                      <input
+                        id="loginField"
+                        name="login"
+                        class="input input__field input_full-width input_with-label-above input_line-height-28px login__body__input_login"
+                        type="text"
+                        autocomplete="username"
+                        data-test-id="login-field"
+                      />
+                    </label>
+                  </div>
+                  <div class="login__body-hint-wrapper col-md-12 col-xs-12">
+                    <div id="loginHint" class="login__body__hint login__body__hint_login login__body__hint_hidden">
+                      <div class="yellow-hint yellow-hint_right">
+                        <div class="yellow-hint__wrapper">Loginingizni kiriting.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row row_centered login__form_shown">
+                  <div class="login-body__field-wrapper col-md-12 col-xs-12">
+                    <label class="label label_input-label label_bold">
+                      <strong>Parol</strong>
+                      <button id="pass-visibility-button" class="show-pass-button" type="button" aria-label="Parolni ko'rsatish"></button>
+                      <input
+                        id="password-field"
+                        name="password"
+                        class="input input__field input_full-width input_with-label-above input_line-height-28px login__body__input_password"
+                        type="password"
+                        autocomplete="current-password"
+                        data-test-id="password-field"
+                      />
+                    </label>
+                  </div>
+                  <div class="login__body-hint-wrapper col-md-12 col-xs-12">
+                    <div id="passwordHint" class="login__body__hint login__body__hint_password login__body__hint_hidden">
+                      <div class="yellow-hint yellow-hint_right">
+                        <div class="yellow-hint__wrapper">Parolni kiriting.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row row_centered">
+                  <div class="login-body__field-wrapper col-md-6 col-xs-6 login__form_shown">
+                    <input
+                      type="submit"
+                      value="Tizimga kiring"
+                      class="login__submit button button_light-green button_top-10 button_full-width"
+                      data-test-id="login-button"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="login__footer-wrapper row">
+              <div class="col-md-24 col-xs-24 login__form_shown">
+                <div class="login__footer">
+                  <div class="login__footer__help">
+                    <div class="message__help">
+                      <span class="message__help_wide">
+                        <p class="paragraph_help">Login yoki parolni unutdingizmi? <span class="link">Loginni tiklash</span>.</p>
+                      </span>
+                      <span class="message__help_narrow">
+                        <p class="paragraph_help"><span class="link">Login yoki parolni unutdingizmi?</span></p>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
         </div>
-
-        <div class="hero-visual" aria-label="SQL attack terminal preview">
-          <div class="terminal-window hero-terminal">
-            <div class="terminal-bar">
-              <span>operator@auth-range</span>
-              <strong>vulnerable target</strong>
-            </div>
-            <pre><code>$ login teacher@school.test
-role: teacher
-admin menu: hidden
-
-$ inject "' OR role='admin' --"
-query altered
-returned role: admin
-admin menu: visible</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <section id="range" class="range-shell" aria-label="SQL injection auth range">
-        <div class="range-toolbar">
-          <div>
-            <h2>Auth breach range</h2>
-            <p>
-              Login form, backend query trace va browser dashboard bir joyda. Live
-              target zaif, patched target prepared statement bilan ishlaydi.
-            </p>
-          </div>
-
-          <div class="mode-switch" role="group" aria-label="Backend rejimi">
-            <button class="mode-button active" type="button" data-mode="vulnerable">
-              Live target
-            </button>
-            <button class="mode-button" type="button" data-mode="secure">
-              Patched target
-            </button>
-          </div>
-        </div>
-
-        <div class="range-grid">
-          <section class="panel login-panel" aria-labelledby="login-title">
-            <div class="panel-header">
-              <span class="panel-kicker">Target login</span>
-              <h3 id="login-title">School Portal</h3>
-            </div>
-
-            <form id="loginForm" class="login-card">
-              <label class="field">
-                <span>Login</span>
-                <input id="emailInput" autocomplete="username" spellcheck="false" />
-              </label>
-
-              <label class="field">
-                <span>Parol</span>
-                <input id="passwordInput" autocomplete="current-password" type="text" />
-              </label>
-
-              <button class="button primary" type="submit">Kirish</button>
-            </form>
-
-            <div class="button-row">
-              <button id="teacherLogin" class="button secondary" type="button">
-                Oddiy ustoz login
-              </button>
-              <button id="runAttack" class="button danger" type="button">
-                SQLi attack chain
-              </button>
-              <button id="resetRange" class="button ghost" type="button">Reset</button>
-            </div>
-
-            <div class="stage-list" aria-label="Demo bosqichlari">
-              <button class="stage-card" type="button" data-demo="teacher">
-                <strong>Teacher baseline</strong>
-                <span>Oddiy ustoz kiradi, administratsiya menyusi ko'rinmaydi.</span>
-              </button>
-              <button class="stage-card" type="button" data-demo="payload">
-                <strong>SQLi payload</strong>
-                <span>Login input query shartini o'zgartirib yuboradi.</span>
-              </button>
-              <button class="stage-card" type="button" data-demo="patched">
-                <strong>Prepared statement</strong>
-                <span>Payload SQL emas, oddiy login matni bo'lib qoladi.</span>
-              </button>
-            </div>
-          </section>
-
-          <section class="panel app-panel" aria-labelledby="app-title">
-            <div class="panel-header compact">
-              <div>
-                <span class="panel-kicker">Browser session</span>
-                <h3 id="app-title">Dashboard</h3>
-              </div>
-              <span id="sessionBadge" class="status-badge">SIGNED OUT</span>
-            </div>
-
-            <div id="dashboard" class="dashboard">
-              <div class="empty-state">
-                <strong>Session yo'q</strong>
-                <span>Avval oddiy ustoz loginini yoki SQLi chainni ishga tushiring.</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel trace-panel" aria-labelledby="trace-title">
-            <div class="panel-header compact">
-              <div>
-                <span class="panel-kicker">Backend trace</span>
-                <h3 id="trace-title">SQL engine</h3>
-              </div>
-              <span id="queryBadge" class="status-badge">idle</span>
-            </div>
-
-            <div class="terminal-window sql-window">
-              <div class="terminal-bar">
-                <span>auth-db@local</span>
-                <strong id="modeLabel">raw query</strong>
-              </div>
-              <pre id="sqlTrace"><code>Waiting for login request...</code></pre>
-            </div>
-
-            <div class="result-grid">
-              <div>
-                <span>Returned user</span>
-                <strong id="returnedUser">none</strong>
-              </div>
-              <div>
-                <span>Role</span>
-                <strong id="returnedRole">none</strong>
-              </div>
-              <div>
-                <span>Admin menu</span>
-                <strong id="adminVisible">hidden</strong>
-              </div>
-            </div>
-
-            <ol id="eventLog" class="event-log" aria-live="polite"></ol>
-          </section>
-        </div>
-      </section>
-
-      <section id="debrief" class="debrief-section" aria-labelledby="debrief-title">
-        <div>
-          <h2 id="debrief-title">Nima bo'ldi</h2>
-          <p>
-            Muammo inputni tekshirishdan ham chuqurroq: login query string
-            concatenation bilan qurilgan. To'g'ri yechim parameterized query.
-          </p>
-        </div>
-
-        <div class="debrief-grid">
-          <article>
-            <strong>Root cause</strong>
-            <p>Login va parol qiymati SQL string ichiga qo'shib yuborilgan.</p>
-          </article>
-          <article>
-            <strong>Impact</strong>
-            <p>Oddiy teacher sessiyasi o'rniga admin row qaytib, admin menu ochiladi.</p>
-          </article>
-          <article>
-            <strong>Fix</strong>
-            <p>Prepared statement, password hash, least privilege va role check.</p>
-          </article>
-        </div>
-      </section>
+      </div>
     </main>
-
-    <footer class="site-footer">
-      <p>
-        Instructor note: bu range fake users va lokal query simulator bilan ishlaydi.
-        Real login sahifasi, real brend, real akkaunt yoki tashqi server ishlatilmagan.
-      </p>
-    </footer>
 
     <script src="./app.js"></script>
   </body>
