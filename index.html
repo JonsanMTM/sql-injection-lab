@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Safe SQL injection auth-bypass training range with fake users and a vulnerable/fixed mode."
+    />
+    <title>EduGate Auth Range</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#range">Rangega o'tish</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">EG</span>
+        <div>
+          <strong>EduGate Auth Range</strong>
+          <span>SQL injection auth bypass</span>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Asosiy navigatsiya">
+        <a href="#scenario">Scenario</a>
+        <a href="#range">Range</a>
+        <a href="#debrief">Debrief</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="scenario" class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Safe classroom range</p>
+          <h1 id="hero-title">Oddiy ustoz loginidan admin panel ochilib ketadi</h1>
+          <p>
+            Vulnerable auth query inputni SQL deb qo'shadi. Prepared statement esa
+            shu payloadni oddiy matn sifatida bloklaydi.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#range">Range ochish</a>
+            <button id="heroRunAttack" class="button secondary" type="button">
+              Attackni ko'rsatish
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="SQL attack terminal preview">
+          <div class="terminal-window hero-terminal">
+            <div class="terminal-bar">
+              <span>operator@auth-range</span>
+              <strong>vulnerable target</strong>
+            </div>
+            <pre><code>$ login teacher@school.test
+role: teacher
+admin menu: hidden
+
+$ inject "' OR role='admin' --"
+query altered
+returned role: admin
+admin menu: visible</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="range" class="range-shell" aria-label="SQL injection auth range">
+        <div class="range-toolbar">
+          <div>
+            <h2>Auth breach range</h2>
+            <p>
+              Login form, backend query trace va browser dashboard bir joyda. Live
+              target zaif, patched target prepared statement bilan ishlaydi.
+            </p>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="Backend rejimi">
+            <button class="mode-button active" type="button" data-mode="vulnerable">
+              Live target
+            </button>
+            <button class="mode-button" type="button" data-mode="secure">
+              Patched target
+            </button>
+          </div>
+        </div>
+
+        <div class="range-grid">
+          <section class="panel login-panel" aria-labelledby="login-title">
+            <div class="panel-header">
+              <span class="panel-kicker">Target login</span>
+              <h3 id="login-title">School Portal</h3>
+            </div>
+
+            <form id="loginForm" class="login-card">
+              <label class="field">
+                <span>Login</span>
+                <input id="emailInput" autocomplete="username" spellcheck="false" />
+              </label>
+
+              <label class="field">
+                <span>Parol</span>
+                <input id="passwordInput" autocomplete="current-password" type="text" />
+              </label>
+
+              <button class="button primary" type="submit">Kirish</button>
+            </form>
+
+            <div class="button-row">
+              <button id="teacherLogin" class="button secondary" type="button">
+                Oddiy ustoz login
+              </button>
+              <button id="runAttack" class="button danger" type="button">
+                SQLi attack chain
+              </button>
+              <button id="resetRange" class="button ghost" type="button">Reset</button>
+            </div>
+
+            <div class="stage-list" aria-label="Demo bosqichlari">
+              <button class="stage-card" type="button" data-demo="teacher">
+                <strong>Teacher baseline</strong>
+                <span>Oddiy ustoz kiradi, administratsiya menyusi ko'rinmaydi.</span>
+              </button>
+              <button class="stage-card" type="button" data-demo="payload">
+                <strong>SQLi payload</strong>
+                <span>Login input query shartini o'zgartirib yuboradi.</span>
+              </button>
+              <button class="stage-card" type="button" data-demo="patched">
+                <strong>Prepared statement</strong>
+                <span>Payload SQL emas, oddiy login matni bo'lib qoladi.</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel app-panel" aria-labelledby="app-title">
+            <div class="panel-header compact">
+              <div>
+                <span class="panel-kicker">Browser session</span>
+                <h3 id="app-title">Dashboard</h3>
+              </div>
+              <span id="sessionBadge" class="status-badge">SIGNED OUT</span>
+            </div>
+
+            <div id="dashboard" class="dashboard">
+              <div class="empty-state">
+                <strong>Session yo'q</strong>
+                <span>Avval oddiy ustoz loginini yoki SQLi chainni ishga tushiring.</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel trace-panel" aria-labelledby="trace-title">
+            <div class="panel-header compact">
+              <div>
+                <span class="panel-kicker">Backend trace</span>
+                <h3 id="trace-title">SQL engine</h3>
+              </div>
+              <span id="queryBadge" class="status-badge">idle</span>
+            </div>
+
+            <div class="terminal-window sql-window">
+              <div class="terminal-bar">
+                <span>auth-db@local</span>
+                <strong id="modeLabel">raw query</strong>
+              </div>
+              <pre id="sqlTrace"><code>Waiting for login request...</code></pre>
+            </div>
+
+            <div class="result-grid">
+              <div>
+                <span>Returned user</span>
+                <strong id="returnedUser">none</strong>
+              </div>
+              <div>
+                <span>Role</span>
+                <strong id="returnedRole">none</strong>
+              </div>
+              <div>
+                <span>Admin menu</span>
+                <strong id="adminVisible">hidden</strong>
+              </div>
+            </div>
+
+            <ol id="eventLog" class="event-log" aria-live="polite"></ol>
+          </section>
+        </div>
+      </section>
+
+      <section id="debrief" class="debrief-section" aria-labelledby="debrief-title">
+        <div>
+          <h2 id="debrief-title">Nima bo'ldi</h2>
+          <p>
+            Muammo inputni tekshirishdan ham chuqurroq: login query string
+            concatenation bilan qurilgan. To'g'ri yechim parameterized query.
+          </p>
+        </div>
+
+        <div class="debrief-grid">
+          <article>
+            <strong>Root cause</strong>
+            <p>Login va parol qiymati SQL string ichiga qo'shib yuborilgan.</p>
+          </article>
+          <article>
+            <strong>Impact</strong>
+            <p>Oddiy teacher sessiyasi o'rniga admin row qaytib, admin menu ochiladi.</p>
+          </article>
+          <article>
+            <strong>Fix</strong>
+            <p>Prepared statement, password hash, least privilege va role check.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Instructor note: bu range fake users va lokal query simulator bilan ishlaydi.
+        Real login sahifasi, real brend, real akkaunt yoki tashqi server ishlatilmagan.
+      </p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
